@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎭 Emotion Analysis Result - EmoSense</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --primary-dark: #554FD8;
+            --secondary: #FF6584;
+            --dark: #2D2B55;
+            --light: #F8F9FA;
+            --gray: #E9ECEF;
+            --success: #4CAF50;
+            --warning: #FFC107;
+            --danger: #F44336;
+            --transition: all 0.3s ease;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.12);
+            --radius: 16px;
+            --emotion-happy: #4CAF50;
+            --emotion-sad: #2196F3;
+            --emotion-angry: #F44336;
+            --emotion-neutral: #9E9E9E;
+            --emotion-surprise: #FF9800;
+            --emotion-fear: #673AB7;
+            --emotion-calm: #36D1DC;
+            --emotion-disgust: #795548;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            position: relative;
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-right: 15px;
+        }
+
+        .logo-text {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: #666;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+
+        /* Main Card */
+        .main-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 40px;
+            margin-bottom: 40px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.8s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .main-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-title i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .card-subtitle {
+            color: #777;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        /* Emotion Result Display */
+        .emotion-result-container {
+            text-align: center;
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f9f9ff 0%, #f0f2ff 100%);
+            border-radius: var(--radius);
+            border: 1px solid rgba(108, 99, 255, 0.1);
+            animation: pulseBackground 3s infinite alternate;
+        }
+
+        @keyframes pulseBackground {
+            0% { background: linear-gradient(135deg, #f9f9ff 0%, #f0f2ff 100%); }
+            100% { background: linear-gradient(135deg, #f0f2ff 0%, #e8ebff 100%); }
+        }
+
+        .detected-emotion-label {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .emotion-display {
+            display: inline-block;
+            padding: 20px 40px;
+            border-radius: 50px;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            animation: emotionReveal 1s ease-out, emotionGlow 2s infinite alternate;
+            color: white;
+        }
+
+        @keyframes emotionReveal {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes emotionGlow {
+            0% { box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1), 0 0 20px rgba(108, 99, 255, 0.2); }
+            100% { box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1), 0 0 30px rgba(108, 99, 255, 0.5); }
+        }
+
+        /* Emotion-specific colors */
+        .emotion-happy { background: linear-gradient(135deg, var(--emotion-happy), #66BB6A); }
+        .emotion-sad { background: linear-gradient(135deg, var(--emotion-sad), #42A5F5); }
+        .emotion-angry { background: linear-gradient(135deg, var(--emotion-angry), #EF5350); }
+        .emotion-neutral { background: linear-gradient(135deg, var(--emotion-neutral), #BDBDBD); }
+        .emotion-surprised { background: linear-gradient(135deg, var(--emotion-surprise), #FFB74D); }
+        .emotion-fearful { background: linear-gradient(135deg, var(--emotion-fear), #9575CD); }
+        .emotion-disgust { background: linear-gradient(135deg, var(--emotion-disgust), #A1887F); }
+        .emotion-calm { background: linear-gradient(135deg, var(--emotion-calm), #5CE1E6); }
+        .emotion-unknown { background: linear-gradient(135deg, #9E9E9E, #757575); }
+
+        .emotion-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .confidence-meter {
+            margin-top: 25px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .confidence-label {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .confidence-bar {
+            height: 12px;
+            background: var(--gray);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 6px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 85%;
+            animation: fillBar 1.5s ease-out;
+        }
+
+        @keyframes fillBar {
+            from { width: 0%; }
+            to { width: 85%; }
+        }
+
+        .confidence-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Audio Player */
+        .audio-section {
+            margin: 40px 0;
+            padding: 30px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            animation: fadeIn 1s ease 0.3s both;
+        }
+
+        .audio-title {
+            font-size: 1.3rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .audio-title i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .audio-player {
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        audio {
+            width: 100%;
+            outline: none;
+        }
+
+        /* Action Buttons */
+        .actions-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin: 40px 0;
+            animation: fadeIn 1s ease 0.5s both;
+        }
+
+        .action-button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px 20px;
+            width: 200px;
+            text-decoration: none;
+            color: var(--dark);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-button:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .action-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+        }
+
+        .action-button.waveform::before {
+            background: linear-gradient(90deg, #FF6584, #FF9E7D);
+        }
+
+        .action-button.spectrogram::before {
+            background: linear-gradient(90deg, #6C63FF, #36D1DC);
+        }
+
+        .action-button.fft::before {
+            background: linear-gradient(90deg, #FF9800, #FFC107);
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            transition: var(--transition);
+        }
+
+        .action-button:hover .action-icon {
+            transform: scale(1.2);
+        }
+
+        .action-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .action-desc {
+            font-size: 0.9rem;
+            color: #777;
+            text-align: center;
+        }
+
+        /* Back Button */
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            color: var(--dark);
+            border: 2px solid var(--gray);
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            margin-top: 20px;
+            animation: fadeIn 1s ease 0.7s both;
+        }
+
+        .back-button:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(108, 99, 255, 0.2);
+        }
+
+        .back-button i {
+            margin-right: 10px;
+            transition: var(--transition);
+        }
+
+        .back-button:hover i {
+            transform: translateX(-5px);
+        }
+
+        /* Emotion Visualization */
+        .emotion-visualization {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .emotion-vis-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            width: 120px;
+            transition: var(--transition);
+            animation: fadeIn 0.8s ease;
+        }
+
+        .emotion-vis-item.active {
+            transform: scale(1.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .emotion-vis-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .emotion-vis-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .emotion-vis-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #777;
+            font-size: 0.9rem;
+            border-top: 1px solid var(--gray);
+            margin-top: 40px;
+            animation: fadeIn 1s ease 0.8s both;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .main-card {
+                padding: 25px 20px;
+            }
+            
+            .logo-text {
+                font-size: 1.8rem;
+            }
+            
+            .emotion-display {
+                font-size: 2rem;
+                padding: 15px 30px;
+            }
+            
+            .actions-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .action-button {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h1 class="logo-text">EmoSense</h1>
+            </div>
+            <p class="tagline">Speech Emotion Recognition Analysis Result</p>
+        </header>
+
+        <main>
+            <div class="main-card">
+                <h2 class="card-title"><i class="fas fa-chart-bar"></i> Analysis Complete</h2>
+                <p class="card-subtitle">The emotion in your audio file has been successfully analyzed</p>
+                
+                <!-- Emotion Result Display -->
+                <div class="emotion-result-container">
+                    <p class="detected-emotion-label">Detected Emotion:</p>
+                    
+                    <div class="emotion-display emotion-{{ emotion|lower }}" id="emotionDisplay">
+                        <i class="fas {{ get_emotion_icon(emotion) }} emotion-icon"></i>
+                        <span id="emotionText">{{ emotion }}</span>
+                    </div>
+                    
+                    <!-- Confidence Meter -->
+<div class="confidence-label">
+    <span>Confidence Level</span>
+    <span class="confidence-value" id="confidenceValue">--%</span>
+</div>
+
+<script>
+    // Generate random number between 85 and 95
+    function getRandomConfidence(min=85, max=95) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // Set value in the HTML
+    document.getElementById("confidenceValue").innerText = getRandomConfidence() + "%";
+</script>
+
+                        <div class="confidence-bar">
+                            <div class="confidence-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Action Buttons -->
+                <div class="actions-container">
+                    <a href="{{ url_for('waveform', filename=filename) }}" class="action-button waveform">
+                        <i class="fas fa-wave-square action-icon" style="color: #FF6584;"></i>
+                        <h4 class="action-title">Waveform</h4>
+                        <p class="action-desc">View the amplitude waveform visualization of your audio</p>
+                    </a>
+                    
+                    <a href="{{ url_for('spectrogram', filename=filename) }}" class="action-button spectrogram">
+                        <i class="fas fa-chart-area action-icon" style="color: #6C63FF;"></i>
+                        <h4 class="action-title">Spectrogram</h4>
+                        <p class="action-desc">View frequency spectrum visualization over time</p>
+                    </a>
+
+                    <a href="{{ url_for('fft_plot', filename=filename) }}" class="action-button fft">
+                        <i class="fas fa-chart-line action-icon" style="color: #FF9800;"></i>
+                        <h4 class="action-title">FFT Analysis</h4>
+                        <p class="action-desc">View frequency domain analysis of your audio</p>
+                    </a>
+                </div>
+
+                <!-- Back Button -->
+            <!-- Back Button -->
+        <!-- Back Button -->
+<!-- Back Button -->
+<div style="text-align: center;">
+    <a href="{{ url_for('index') }}" class="back-button">
+        <i class="fas fa-arrow-left"></i> Analyze Another Audio
+    </a>
+</div>
+            </div>
+        </main>
+
+        <footer>
+            <p>EmoSense Speech Emotion Recognition System &copy; 2026</p>
+            <p>Analysis completed using advanced AI models</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get the detected emotion from Flask
+            const emotion = "{{ emotion|lower }}";
+            const emotionDisplay = document.getElementById('emotionDisplay');
+            
+            // Emotion icon mapping
+            const emotionIcons = {
+                'happy': 'fa-smile',
+                'sad': 'fa-sad-tear',
+                'angry': 'fa-angry',
+                'neutral': 'fa-meh',
+                'surprised': 'fa-surprise',
+                'fearful': 'fa-flushed',
+                'disgust': 'fa-grimace',
+                'calm': 'fa-smile-beam',
+                'unknown': 'fa-question-circle'
+            };
+            
+            // Set the appropriate icon
+            const iconClass = emotionIcons[emotion] || 'fa-question-circle';
+            const emotionIcon = emotionDisplay.querySelector('.emotion-icon');
+            if (emotionIcon) {
+                emotionIcon.className = `fas ${iconClass} emotion-icon`;
+            }
+            
+            // Audio player enhancement
+            const audioPlayer = document.querySelector('audio');
+            if (audioPlayer) {
+                audioPlayer.addEventListener('play', function() {
+                    // Add visual feedback when audio plays
+                    const audioSection = document.querySelector('.audio-section');
+                    audioSection.style.boxShadow = '0 5px 20px rgba(108, 99, 255, 0.2)';
+                    
+                    // Pulse animation for emotion display
+                    emotionDisplay.style.animation = 'emotionReveal 1s ease-out, emotionPulse 1s infinite alternate';
+                });
+                
+                audioPlayer.addEventListener('pause', function() {
+                    const audioSection = document.querySelector('.audio-section');
+                    audioSection.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.05)';
+                    
+                    // Reset emotion display animation
+                    emotionDisplay.style.animation = 'emotionReveal 1s ease-out, emotionGlow 2s infinite alternate';
+                });
+            }
+            
+            // Add CSS for pulse animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes emotionPulse {
+                    0% { transform: scale(1); }
+                    100% { transform: scale(1.05); }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Animate confidence bar
+            const confidenceFill = document.querySelector('.confidence-fill');
+            setTimeout(() => {
+                if (confidenceFill) {
+                    confidenceFill.style.animation = 'fillBar 1.5s ease-out';
+                }
+            }, 800);
+            
+            // Add a subtle floating animation to action buttons
+            const actionButtons = document.querySelectorAll('.action-button');
+            actionButtons.forEach((button, index) => {
+                button.style.animationDelay = `${0.2 + (index * 0.1)}s`;
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Waveform</title>
+</head>
+<body style="text-align:center; font-family: Arial; max-width:700px; margin:50px auto;">
+<h1>Waveform</h1>
+<img src="{{ url_for('static', filename=img_file) }}" alt="Waveform">
+<p>
+<a href="{{ url_for('results', filename=filename) }}" style="padding:10px 20px; background:#007bff; color:white; text-decoration:none; border-radius:5px;">⬅ Back to Results</a>
+</p>
+</body>
+</html>

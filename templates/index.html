@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎙️ EmoSense - Speech Emotion Recognition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --primary-dark: #554FD8;
+            --secondary: #FF6584;
+            --dark: #2D2B55;
+            --light: #F8F9FA;
+            --gray: #E9ECEF;
+            --success: #4CAF50;
+            --warning: #FFC107;
+            --danger: #F44336;
+            --transition: all 0.3s ease;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.12);
+            --radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            padding: 40px 20px 20px;
+            position: relative;
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-right: 15px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .logo-text {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+
+        /* Main Card */
+        .main-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 40px;
+            margin-bottom: 40px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-5px);
+        }
+
+        .main-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-title i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .card-subtitle {
+            color: #777;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 3px dashed var(--gray);
+            border-radius: var(--radius);
+            padding: 50px 30px;
+            text-align: center;
+            margin: 30px 0;
+            transition: var(--transition);
+            background-color: #fcfdff;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .upload-area:hover, .upload-area.dragover {
+            border-color: var(--primary);
+            background-color: rgba(108, 99, 255, 0.03);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .upload-text {
+            font-size: 1.3rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #888;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-info {
+            display: none;
+            background: var(--gray);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .file-info.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .file-size {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Audio Preview Styles */
+        .audio-preview-container {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+            border-radius: var(--radius);
+            border: 1px solid rgba(108, 99, 255, 0.1);
+            animation: fadeIn 0.5s ease;
+            display: none;
+        }
+
+        .preview-title {
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .preview-title i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .audio-player {
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        audio {
+            width: 100%;
+            outline: none;
+        }
+
+        /* Button Styles */
+        .btn {
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3);
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(108, 99, 255, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn i {
+            margin-right: 10px;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Error Message */
+        .error-message {
+            background: linear-gradient(90deg, #ffe6e6, #ffcccc);
+            color: #c00;
+            padding: 20px;
+            border-radius: var(--radius);
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.5s;
+            border-left: 5px solid var(--danger);
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(108, 99, 255, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Features Section */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 50px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .feature-desc {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        /* Emotion Icons */
+        .emotion-icons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .emotion-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            font-size: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .emotion-icon:hover {
+            transform: scale(1.2);
+        }
+
+        .emotion-icon.happy { color: #4CAF50; }
+        .emotion-icon.sad { color: #2196F3; }
+        .emotion-icon.angry { color: #F44336; }
+        .emotion-icon.neutral { color: #9E9E9E; }
+        .emotion-icon.surprise { color: #FF9800; }
+        .emotion-icon.fear { color: #673AB7; }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #777;
+            font-size: 0.9rem;
+            border-top: 1px solid var(--gray);
+            margin-top: 40px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .main-card {
+                padding: 25px 20px;
+            }
+            
+            .logo-text {
+                font-size: 2rem;
+            }
+            
+            .upload-area {
+                padding: 30px 20px;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h1 class="logo-text">EmoSense</h1>
+            </div>
+            <p class="tagline">Advanced AI-powered speech emotion recognition system that analyzes vocal patterns to detect emotions with high accuracy.</p>
+        </header>
+
+        <main>
+            <div class="main-card">
+                <h2 class="card-title"><i class="fas fa-upload"></i> Upload Audio for Analysis</h2>
+                <p class="card-subtitle">Upload a .wav or .mp3 audio file to analyze speech emotions</p>
+                
+                <!-- Emotion Icons -->
+                <div class="emotion-icons">
+                    <div class="emotion-icon happy"><i class="fas fa-smile"></i></div>
+                    <div class="emotion-icon sad"><i class="fas fa-sad-tear"></i></div>
+                    <div class="emotion-icon angry"><i class="fas fa-angry"></i></div>
+                    <div class="emotion-icon neutral"><i class="fas fa-meh"></i></div>
+                    <div class="emotion-icon surprise"><i class="fas fa-surprise"></i></div>
+                    <div class="emotion-icon fear"><i class="fas fa-flushed"></i></div>
+                </div>
+
+                <!-- Flask Error Display -->
+                {% if error %}
+                <div class="error-message active">
+                    <i class="fas fa-exclamation-circle"></i> {{ error }}
+                </div>
+                {% endif %}
+
+                <!-- Loading Indicator -->
+                <div class="loading" id="loadingIndicator">
+                    <div class="spinner"></div>
+                    <p>Analyzing audio emotions... This may take a few seconds.</p>
+                </div>
+
+                <!-- Upload Form -->
+                <form method="POST" action="/predict" enctype="multipart/form-data" id="uploadForm">
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-file-audio upload-icon"></i>
+                        <p class="upload-text">Drag & drop your audio file here</p>
+                        <p class="upload-hint">or click to browse files (.wav or .mp3, max 25MB)</p>
+                        <input type="file" name="audio" id="audioFile" class="file-input" accept=".wav,.mp3" required>
+                        <div class="file-info" id="fileInfo">
+                            <div class="file-name" id="fileName"></div>
+                            <div class="file-size" id="fileSize"></div>
+                        </div>
+                    </div>
+
+                    <!-- Audio Preview Container -->
+                    <div class="audio-preview-container" id="audioPreviewContainer">
+                        <h3 class="preview-title"><i class="fas fa-headphones"></i> Audio Preview</h3>
+                        <div class="audio-player">
+                            <audio controls id="audioPreview">
+                                Your browser does not support the audio element.
+                            </audio>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn" id="analyzeBtn" disabled>
+                        <i class="fas fa-chart-bar"></i> Analyze Emotions
+                    </button>
+                </form>
+            </div>
+
+            <!-- Features Section -->
+            <div class="features">
+                <div class="feature-card">
+                    <i class="fas fa-microphone-alt feature-icon"></i>
+                    <h3 class="feature-title">Real-time Analysis</h3>
+                    <p class="feature-desc">Process audio files quickly with our advanced machine learning algorithms.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-chart-pie feature-icon"></i>
+                    <h3 class="feature-title">Visual Reports</h3>
+                    <p class="feature-desc">Get detailed visualizations including waveform, spectrogram and emotion charts.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-robot feature-icon"></i>
+                    <h3 class="feature-title">AI-Powered</h3>
+                    <p class="feature-desc">Utilizes state-of-the-art deep learning models for accurate emotion detection.</p>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>EmoSense Speech Emotion Recognition System &copy; 2026</p>
+            <p>For research and educational purposes</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const uploadArea = document.getElementById('uploadArea');
+            const audioFileInput = document.getElementById('audioFile');
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const uploadForm = document.getElementById('uploadForm');
+            const audioPreviewContainer = document.getElementById('audioPreviewContainer');
+            const audioPreview = document.getElementById('audioPreview');
+            
+            // File validation
+            const validTypes = ['audio/wav', 'audio/mpeg', 'audio/mp3'];
+            const maxSize = 25 * 1024 * 1024; // 25MB
+            
+            // Drag and drop functionality
+            uploadArea.addEventListener('click', () => audioFileInput.click());
+            
+            audioFileInput.addEventListener('change', (e) => {
+                if (e.target.files.length) {
+                    handleFileSelection(e.target.files[0]);
+                }
+            });
+            
+            // Drag over event
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            // Drag leave event
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            // Drop event
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                if (e.dataTransfer.files.length) {
+                    handleFileSelection(e.dataTransfer.files[0]);
+                }
+            });
+            
+            // Handle file selection
+            function handleFileSelection(file) {
+                // Validate file type
+                if (!validTypes.includes(file.type) && !file.name.match(/\.(wav|mp3)$/i)) {
+                    showError('Please select a valid audio file (WAV or MP3)');
+                    return;
+                }
+                
+                // Validate file size
+                if (file.size > maxSize) {
+                    showError('File size exceeds 25MB limit. Please select a smaller file.');
+                    return;
+                }
+                
+                // Clear any previous error
+                hideError();
+                
+                // Display file info
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                fileInfo.classList.add('active');
+                
+                // Create object URL for audio preview
+                const audioURL = URL.createObjectURL(file);
+                
+                // Show audio preview container
+                audioPreviewContainer.style.display = 'block';
+                audioPreview.src = audioURL;
+                
+                // Clean up object URL when audio loads
+                audioPreview.addEventListener('loadedmetadata', () => {
+                    // Optional: You could add duration display here
+                });
+                
+                // Enable analyze button
+                analyzeBtn.disabled = false;
+                
+                // For demo purposes, show visual feedback
+                uploadArea.style.borderColor = '#4CAF50';
+                setTimeout(() => {
+                    uploadArea.style.borderColor = '';
+                }, 1000);
+            }
+            
+            // Format file size
+            function formatFileSize(bytes) {
+                if (bytes < 1024) return bytes + ' bytes';
+                else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+                else return (bytes / 1048576).toFixed(1) + ' MB';
+            }
+            
+            // Show error message (for client-side validation)
+            function showError(message) {
+                // Create or update error message div
+                let errorDiv = document.querySelector('.error-message');
+                if (!errorDiv) {
+                    errorDiv = document.createElement('div');
+                    errorDiv.className = 'error-message';
+                    uploadForm.insertBefore(errorDiv, uploadForm.firstChild);
+                }
+                
+                errorDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+                errorDiv.classList.add('active');
+                analyzeBtn.disabled = true;
+                fileInfo.classList.remove('active');
+                audioPreviewContainer.style.display = 'none';
+            }
+            
+            // Hide error message
+            function hideError() {
+                const errorDiv = document.querySelector('.error-message');
+                if (errorDiv) {
+                    errorDiv.classList.remove('active');
+                }
+            }
+            
+            // Form submission handler
+            uploadForm.addEventListener('submit', function(e) {
+                if (!audioFileInput.files.length) {
+                    e.preventDefault();
+                    showError('Please select an audio file first');
+                    return;
+                }
+                
+                // Show loading animation
+                loadingIndicator.classList.add('active');
+                analyzeBtn.disabled = true;
+                analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                
+                // Clean up object URL before form submission
+                if (audioPreview.src) {
+                    URL.revokeObjectURL(audioPreview.src);
+                }
+                
+                // The form will submit normally to Flask
+            });
+            
+            // Clean up object URLs when page unloads
+            window.addEventListener('beforeunload', () => {
+                if (audioPreview && audioPreview.src) {
+                    URL.revokeObjectURL(audioPreview.src);
+                }
+            });
+            
+            // Emotion icon animation on hover
+            const emotionIcons = document.querySelectorAll('.emotion-icon');
+            emotionIcons.forEach(icon => {
+                icon.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.2) translateY(-5px)';
+                });
+                
+                icon.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+            
+            // Initial animation for feature cards
+            const featureCards = document.querySelectorAll('.feature-card');
+            featureCards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 300 + (index * 200));
+            });
+        });
+    </script>
+</body>
+</html>
